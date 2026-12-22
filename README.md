@@ -84,3 +84,4 @@ js/app.js               all application logic
 sample-data/            sample learner list and Meet sheet
 docs/                   4-page overview PDF
 ```
+# Hybrid-attendance-reconciliation-app
