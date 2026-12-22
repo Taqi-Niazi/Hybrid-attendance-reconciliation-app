@@ -575,17 +575,22 @@ function pgUsers(){
 function render(){
   const y=window.scrollY;
   document.querySelector('.shell').classList.toggle('solo',!V.user);
-  if(!V.user){$('#rail').innerHTML='';$('#app').innerHTML=loginView();return}
+  if(!V.user){V.menuOpen=false;document.body.style.overflow='';$('#rail').innerHTML='';$('#app').innerHTML=loginView();return}
   fixCtx();
   const must=V.user.mustChange,pages=isAdmin()?PAGES_ADMIN:PAGES_FAC;
   if(must)V.page='account';else if(V.page!=='account'&&!pages.find(p=>p[0]===V.page))V.page=pages[0][0];
-  $('#rail').innerHTML=`<div class="brand">PW Skills<small>Offline course attendance portal</small></div>`+(must?'':pages.map(p=>`<a href="#${p[0]}" class="${V.page===p[0]?'on':''}">${p[1]}</a>`).join(''));
+  const who=`${esc(V.user.name)} · ${isAdmin()?'Admin':'Faculty, '+esc(V.role)}`,dark=curTheme()==='dark';
+  $('#rail').innerHTML=`<div class="rail-top"><div class="brand">PW Skills<small>Offline course attendance portal</small></div><button class="sm rail-close" data-act="closeMenu" aria-label="Close menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`+(must?'':pages.map(p=>`<a href="#${p[0]}" class="${V.page===p[0]?'on':''}">${p[1]}</a>`).join(''))
+    +`<div class="rail-extra"><span class="pill acc">${who}</span><div class="row">${must?'':'<button class="sm" data-act="goAccount">Account</button>'}<button class="sm" data-act="theme">${dark?'Light mode':'Dark mode'}</button><button class="sm" data-act="logout">Sign out</button></div></div>`;
+  $('#rail').classList.toggle('open',!!V.menuOpen);$('#scrim').classList.toggle('open',!!V.menuOpen);document.body.style.overflow=V.menuOpen?'hidden':'';
   const fn={dashboard:pgDashboard,insights:pgInsights,attendance:pgAttendance,log:pgLog,learners:pgLearners,schedule:pgSchedule,setup:pgSetup,users:pgUsers,account:pgAccount}[V.page];
-  $('#app').innerHTML=`<div class="top"><span class="muted small">Today is ${fmtD(TODAY)}.</span><div class="row" style="align-items:center"><button class="sm" data-act="theme" aria-label="Switch between light and dark mode">${curTheme()==='dark'?'Light mode':'Dark mode'}</button><span class="pill acc">${esc(V.user.name)} · ${isAdmin()?'Admin':'Faculty, '+esc(V.role)}</span>${must?'':'<button class="sm" data-act="goAccount">Account</button>'}<button class="sm" data-act="logout">Sign out</button></div></div>`+fn();
+  $('#app').innerHTML=`<div class="top"><div class="row" style="align-items:center"><button class="menu-btn" data-act="menu" aria-label="Open menu" aria-expanded="${!!V.menuOpen}" aria-controls="rail"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button><span class="top-brand">PW Skills</span><span class="muted small today">Today is ${fmtD(TODAY)}.</span></div><div class="row top-actions" style="align-items:center"><button class="sm" data-act="theme" aria-label="Switch between light and dark mode">${curTheme()==='dark'?'Light mode':'Dark mode'}</button><span class="pill acc">${esc(V.user.name)} · ${isAdmin()?'Admin':'Faculty, '+esc(V.role)}</span>${must?'':'<button class="sm" data-act="goAccount">Account</button>'}<button class="sm" data-act="logout">Sign out</button></div></div>`+fn();
   window.scrollTo(0,y);
   if(V.focusForm){V.focusForm=false;const c=$('#learnerFormCard');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});const n=c.querySelector('input[name=name]');if(n)n.focus({preventScroll:true})}}
 }
-function go(){const p=location.hash.slice(1);if(p)V.page=p;render()}
+function go(){const p=location.hash.slice(1);if(p)V.page=p;V.menuOpen=false;render()}
+document.addEventListener('click',e=>{if(V.menuOpen&&e.target.closest('#rail a')){V.menuOpen=false;setTimeout(render,0)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.menuOpen){V.menuOpen=false;render()}});
 window.addEventListener('hashchange',go);
 
 /* ---------- actions ---------- */
@@ -623,8 +628,10 @@ document.addEventListener('click',e=>{
   const ek=lid=>V.classId+'|'+lid;
   const rowOf=lid=>compute(V.classId,ce).rows.find(r=>r.id===lid);
   switch(act){
-    case 'logout':V.user=null;V.role=null;V.loginErr=null;try{sessionStorage.removeItem(KEY+'-sess')}catch(e){}history.replaceState(null,'',location.pathname);break;
-    case 'goAccount':V.page='account';location.hash='account';return;
+    case 'menu':V.menuOpen=!V.menuOpen;break;
+    case 'closeMenu':V.menuOpen=false;break;
+    case 'logout':V.menuOpen=false;V.user=null;V.role=null;V.loginErr=null;try{sessionStorage.removeItem(KEY+'-sess')}catch(e){}history.replaceState(null,'',location.pathname);break;
+    case 'goAccount':V.menuOpen=false;V.page='account';location.hash='account';render();return;
     case 'copyBackup':return copyText(JSON.stringify(S));
     case 'cancelRestore':V.confirmRestore=false;V.restoreText='';break;
     case 'restoreData':{const t=($('#restoreBox').value||'').trim();if(!t)return toast('Paste a backup first.');
