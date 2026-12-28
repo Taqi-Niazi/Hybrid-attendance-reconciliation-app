@@ -150,3 +150,7 @@ button.link{text-decoration:none;font-weight:600}
 input[type=password]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;max-width:100%;transition:border-color .15s,box-shadow .15s}
 input[type=password]:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){#toast,button,tbody tr,select,input,.rail,.scrim{transition:none}}
+.demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.demo-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:12px}
+.demo-opt:hover:not(:disabled){border-color:var(--ink)}
+.demo-opt b{font-size:15px}
